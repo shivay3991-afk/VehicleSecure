@@ -5,9 +5,17 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o VehicleSecure.zip -d src
+      - name: Check key and add photos
+        run: |
+          test -n "$FIREBASE_API_KEY" -a -n "$FIREBASE_PROJECT_ID" || { echo "Add both Firebase secrets"; exit 1; }
+          D=src/VehicleSecure/app/src/main/res/drawable-nodpi; mkdir -p $D
+          for f in photos/*.jpg photos/*.png; do [ -f "$f" ] && cp "$f" "$D/photo_$(basename "$f")"; done; true
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -16,5 +24,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: VehicleSecure-APK
-          path: src/VehicleSecure/app/build/outputs/apk/debug/*.apk
+          path: src/VehicleSecure/*/build/outputs/apk/debug/*.apk
           if-no-files-found: error
