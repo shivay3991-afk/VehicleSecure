@@ -12,6 +12,13 @@ jobs:
         run: |
           D=src/VehicleSecure/app/src/main/res/drawable-nodpi; mkdir -p $D
           for f in photos/*.jpg photos/*.png; do [ -f "$f" ] && cp "$f" "$D/photo_$(basename "$f")"; done; true
+      - name: Use fixed signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          test -n "$SIGNING_KEY" || { echo "Add the SIGNING_KEY secret"; exit 1; }
+          echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/vs.p12"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/vs.p12" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
